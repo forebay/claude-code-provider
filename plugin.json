@@ -97,6 +97,19 @@
       "default_output": 64000
     }
   },
+  "settings": {
+    "logging": {"type": "toggle", "layer": "portable", "label": "Logging"},
+    "max_account_attempts": {"type": "number", "layer": "portable", "label": "Accounts tried per request"},
+    "account_selection_strategy": {"type": "choice", "layer": "portable", "label": "Account selection", "choices": ["sticky", "round-robin", "hybrid"]},
+    "default_cooldown_seconds": {"type": "number", "layer": "portable", "label": "Default cooldown in seconds"},
+    "max_cooldown_seconds": {"type": "number", "layer": "portable", "label": "Longest cooldown in seconds"},
+    "oauth_authorize_url": {"type": "text", "layer": "portable", "label": "OAuth authorize URL"},
+    "oauth_token_url": {"type": "text", "layer": "portable", "label": "OAuth token URL"},
+    "api_base_url": {"type": "text", "layer": "portable", "label": "API base URL"},
+    "model_prefix": {"type": "text", "layer": "portable", "label": "Model name prefix"},
+    "default_context": {"type": "number", "layer": "portable", "label": "Default context window"},
+    "default_output": {"type": "number", "layer": "portable", "label": "Default output limit"}
+  },
   "access": [
     {
       "kind": "network",
