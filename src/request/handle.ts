@@ -1,8 +1,9 @@
 import type { AccessAnswer, TokenAccess } from "../accounts/access.js";
-import { messageOf, outcomesOf } from "../accounts/dependencies.js";
+import { outcomesOf } from "../accounts/dependencies.js";
 import type { AccountDependencies } from "../accounts/dependencies.js";
 import { INFERENCE_SCOPE_REASON, MESSAGES_LANE } from "../constants.js";
 import type { AcquireAnswer, Anthropic, HandleAnswer, HandleArgument, IrFailure, Pair } from "../contract.js";
+import { messageOf } from "../error-message.js";
 import { isRateLimitStatus, sendAttempt, type Attempt } from "./attempt.js";
 import { captureQuota } from "./capture-quota.js";
 import { reportAttempt } from "./report.js";

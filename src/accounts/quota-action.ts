@@ -1,3 +1,4 @@
+import { messageOf } from "../error-message.js";
 import { mergedPools } from "../request/capture-quota.js";
 import { quotaBars, remainingFractions } from "../request/quota-headers.js";
 import type { QuotaBar, StoredQuota } from "../request/quota-headers.js";
@@ -40,7 +41,7 @@ export function quotaAction(dependencies: AccountDependencies, access: TokenAcce
   return async (input) => {
     const results: QuotaResult[] = [];
     for (const id of await targetIds(dependencies, input)) {
-      results.push(await quotaOf(dependencies, access, id).catch((cause: unknown) => ({ id, reason: cause instanceof Error ? cause.message : String(cause) })));
+      results.push(await quotaOf(dependencies, access, id).catch((cause: unknown) => ({ id, reason: messageOf(cause) })));
     }
     return { results };
   };

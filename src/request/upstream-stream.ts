@@ -1,10 +1,7 @@
 import type { Anthropic, Handle, NextAnswer, ProviderEnums, Stream } from "../contract.js";
+import { messageOf } from "../error-message.js";
 
 const NOTHING = new Uint8Array(0);
-
-function messageOf(cause: unknown): string {
-  return cause instanceof Error ? cause.message : String(cause);
-}
 
 /**
  * An upstream event stream read as IR events: each piece of the body goes through `anthropic`'s stream decoder, and

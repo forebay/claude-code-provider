@@ -1,4 +1,5 @@
 import { ANTHROPIC_OAUTH_BETA, ANTHROPIC_VERSION, CLAUDE_CODE_SYSTEM } from "../constants.js";
+import { messageOf } from "../error-message.js";
 
 const VERIFY_TIMEOUT_MILLISECONDS = 20000;
 const VERIFY_MODEL = "claude-haiku-4-5";
@@ -37,6 +38,6 @@ export async function verifyAccess(apiBase: string, access: string): Promise<Ver
     });
     return statusOf(response.status);
   } catch (cause) {
-    return { status: "failed", detail: cause instanceof Error ? cause.message : String(cause) };
+    return { status: "failed", detail: messageOf(cause) };
   }
 }

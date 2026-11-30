@@ -1,6 +1,7 @@
 import type { TokenAccess } from "./accounts/access.js";
-import { enabledAccounts, messageOf } from "./accounts/dependencies.js";
+import { enabledAccounts } from "./accounts/dependencies.js";
 import type { CatalogModel, CatalogProvider, Provider } from "./contract.js";
+import { messageOf } from "./error-message.js";
 import { fetchModels } from "./models.js";
 import { Cancellations } from "./request/cancellations.js";
 import { createHandle, type RequestDependencies } from "./request/handle.js";
