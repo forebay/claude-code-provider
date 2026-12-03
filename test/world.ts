@@ -7,7 +7,7 @@ import type { AccountDependencies } from "../src/accounts/dependencies.js";
 import type { TextSecrets } from "../src/accounts/secrets.js";
 import type { Accounts, Anthropic, Enums, IrRequest, Pair, StoredAccount } from "../src/contract.js";
 import { readSettings } from "../src/settings.js";
-import { bundled, homeWith, hostIn, LANGUAGE, realPlacesSnapshot, REPOSITORY, type Home, type Install } from "./fixtures/home.js";
+import { bundled, homeWith, hostIn, LANGUAGE, realPlacesSnapshot, REPOSITORY, type Home, type Install, type PlacesSnapshot } from "./fixtures/home.js";
 import { startOauthServer, type OauthServer } from "./fixtures/oauth-server.js";
 
 export const NOW = 1_700_000_000_000;
@@ -92,7 +92,7 @@ export interface World {
  * must be as they were before it.
  */
 export function useWorld(): () => World {
-  let realBefore: readonly string[];
+  let realBefore: PlacesSnapshot;
   let bundles: string;
   let home: Home;
   let host: RunningHost;

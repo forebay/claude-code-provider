@@ -1,5 +1,4 @@
-import { createHash } from "node:crypto";
-import { mkdirSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { mkdirSync, readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { bundlePlugin } from "@weivel/typescript/bundle";
 import type { BoundDefinition } from "@weivel/typescript/host";
@@ -11,7 +10,6 @@ export const HOST_ID = "test-host";
 export const LANGUAGE = "typescript";
 
 const NATIVE = join(REPOSITORY, "native");
-const LIVE_RUN_FOLDERS = new Set(["logs", "processes"]);
 
 /** One plugin to install: its manifest, the bundled entry to place where the manifest names it, and its stored settings. */
 export interface Install {
@@ -106,59 +104,20 @@ export function loggedIn(home: Home): string {
   return files.map((file) => readFileSync(join(home.base, file), "utf8")).join("\n");
 }
 
-let realPaths: Promise<readonly string[]> | undefined;
+let realEnvironment: readonly { readonly name: string; readonly value: string }[] | undefined;
 
-async function resolvedRealPlaces(): Promise<readonly string[]> {
-  const environment = Object.entries(process.env).flatMap(([name, value]) => (value === undefined ? [] : [{ name, value }]));
-  const answer = (await testingService().real_places!({ argument: { environment } })) as { paths: readonly string[] };
-  return answer.paths;
+/** The environment as it stood at the first snapshot, before any home moved the places it names. */
+function environmentBeforeAnyHome(): readonly { readonly name: string; readonly value: string }[] {
+  realEnvironment ??= Object.entries(process.env).flatMap(([name, value]) => (value === undefined ? [] : [{ name, value }]));
+  return realEnvironment;
 }
 
-/** The places runtime resolves for this user with no override, read once, at the first snapshot, before any home moves them. */
-function realPlaces(): Promise<readonly string[]> {
-  realPaths ??= resolvedRealPlaces();
-  return realPaths;
+/** What runtime-testing's places_snapshot answers: every file and folder in the places, a folder with a null sha256. */
+export interface PlacesSnapshot {
+  readonly entries: readonly { readonly path: string; readonly sha256: string | null; readonly size: number | bigint }[];
 }
 
-/**
- * Whether a path under a real place is one a live host on the machine writes on every run, whatever a test does: its
- * logs, its process records and its locks.
- *
- * @implNote Left out so a host the user runs beside the suite cannot fail it. A test's leak still shows, since it
- * lands where the snapshot looks: an install, a setting, a store or the secrets file.
- */
-function isWrittenByEveryLiveRun(relative: string): boolean {
-  const segments = relative.split(/[\\/]/);
-  return segments.some((segment) => LIVE_RUN_FOLDERS.has(segment)) || segments.at(-1)!.endsWith(".lock");
-}
-
-/** A file by its bytes and a folder by its name alone, so a rewrite of the same bytes reads as no change. */
-function described(path: string): string | undefined {
-  try {
-    if (statSync(path).isDirectory()) return `${path} folder`;
-    const bytes = readFileSync(path);
-    return `${path} ${bytes.length} ${createHash("sha256").update(bytes).digest("hex")}`;
-  } catch {
-    return undefined;
-  }
-}
-
-function filesAt(path: string): string[] {
-  let found: string[];
-  try {
-    found = statSync(path).isFile() ? [""] : readdirSync(path, { recursive: true, encoding: "utf8" });
-  } catch {
-    return [];
-  }
-  return found.filter((file) => !isWrittenByEveryLiveRun(file)).flatMap((file) => described(join(path, file)) ?? []);
-}
-
-/** Every file and folder in `places`, but what every live run writes, each file with its size and content hash. */
-export function placesSnapshot(places: readonly string[]): readonly string[] {
-  return [...new Set(places.flatMap(filesAt))].sort();
-}
-
-/** The snapshot of the real places, the secrets file among them. */
-export async function realPlacesSnapshot(): Promise<readonly string[]> {
-  return placesSnapshot(await realPlaces());
+/** runtime-testing's snapshot of the places runtime resolves for this user with no override, the secrets file among them. */
+export function realPlacesSnapshot(): Promise<PlacesSnapshot> {
+  return testingService().places_snapshot!({ argument: { environment: environmentBeforeAnyHome() } }) as Promise<PlacesSnapshot>;
 }
